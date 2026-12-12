@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAMIM — Creative Video Editor &amp; AI Designer</title>
+<link rel="icon" id="favicon" href="assets/tamim-avatar.jpg">
+<meta name="description" id="metaDesc" content="TAMIM — ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার। শর্ট-ফর্ম ভিডিও এডিটিং, AI-চালিত ভিজুয়াল ও মোশন গ্রাফিক্স।">
+<meta name="theme-color" content="#110c0a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TAMIM — Creative Video Editor &amp; AI Designer">
+<meta property="og:description" id="ogDesc" content="Short-form video editing, AI-powered visuals, motion graphics and thumbnail design.">
+<meta property="og:image" content="assets/about-tamim.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TAMIM — Creative Video Editor &amp; AI Designer">
+<meta name="twitter:description" id="twDesc" content="Short-form video editing, AI-powered visuals, motion graphics and thumbnail design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* DARK THEME — same design system, inverted canvas/type */
+  --cream:#110c0a;
+  --red:#e40038;
+  --ink:#f7efe6;
+  --muted:rgba(247,239,230,.6);
+  --line:rgba(247,239,230,.16);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{
+  margin:0;background:var(--cream);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
+  background-image:radial-gradient(rgba(247,239,230,.05) 1px,transparent 1px);
+  background-size:5px 5px;mix-blend-mode:multiply;
+}
+.anton{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;text-transform:uppercase;letter-spacing:.012em;font-weight:400}
+.serif{font-family:"Playfair Display",Georgia,serif;font-style:italic}
+.red{color:var(--red)}
+.outline{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+p,li,h1,h2,h3,h4,span{overflow-wrap:break-word}
+
+/* scroll progress */
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--red);z-index:60;transition:width .1s linear}
+
+/* nav */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 26px;
+  background:linear-gradient(to bottom,rgba(17,12,10,.96),rgba(17,12,10,0));
+}
+.logo{
+  width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-family:Anton;font-size:19px;
+  box-shadow:0 6px 18px rgba(228,0,56,.25);overflow:hidden;flex:none;
+}
+.logo img{width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:50%;background:#fff}
+.logo.broken img{display:none}
+.logo.broken span{display:grid!important;place-items:center;width:100%;height:100%;color:#fff;font-family:Anton;font-size:19px}
+nav{display:flex;align-items:center;gap:22px}
+nav a{color:var(--ink);text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+nav a:hover{color:var(--red)}
+.menu-btn{border:1px solid var(--ink);background:transparent;color:var(--ink);-webkit-appearance:none;appearance:none;border-radius:99px;padding:10px 18px;cursor:pointer;font:inherit;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:background .25s,color .25s}
+.menu-btn:hover,.menu-btn:focus-visible{background:var(--ink);color:var(--cream);outline:none}
+.lang{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em}
+.lang button{border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;padding:4px 2px}
+.lang button.on{color:var(--red)}
+.lang i{font-style:normal;opacity:.35}
+#drawer{
+  position:fixed;inset:0 0 auto 0;z-index:49;background:#080605;color:#f7efe6;
+  padding:104px 30px 40px;transform:translateY(-105%);transition:transform .55s cubic-bezier(.27,0,0,1);
+}
+#drawer.open{transform:translateY(0)}
+#drawer a{display:block;color:#f7efe6;text-decoration:none;font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(2rem,6vw,4rem);line-height:1.08;text-transform:uppercase}
+#drawer a:hover{color:var(--red)}
+#drawer .lang{margin-top:24px;color:#f7efe6}
+#drawer .lang button{color:rgba(255,255,255,.55)}
+#drawer .lang button.on{color:var(--red)}
+
+/* shared desktop container to prevent wide-screen voids */
+.wrap{width:100%;max-width:1320px;margin:0 auto}
+
+/* hero */
+.hero{min-height:min(94svh,860px);display:flex;flex-direction:column;justify-content:center;padding:108px 5vw 60px;position:relative;overflow:hidden}
+.hero-inner{width:100%;max-width:1320px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:0}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:clamp(24px,4vw,56px)}
+.hero-title-col{min-width:0;flex:1}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:8px 14px;width:max-content;margin-bottom:22px;transition:border-color .35s ease,transform .35s ease}
+.badge:hover{border-color:rgba(228,0,56,.65);transform:translateY(-2px)}
+.badge b{color:var(--red);display:inline-block;animation:starPulse 3.2s ease-in-out infinite}
+@keyframes starPulse{0%,100%{opacity:.75;transform:scale(1) rotate(0deg)}50%{opacity:1;transform:scale(1.22) rotate(18deg)}}
+.hero h1{font-size:clamp(3.6rem,11.2vw,10.8rem);line-height:1.05;margin:0;letter-spacing:-.005em}
+html[lang="bn"] .hero h1{line-height:1.18;letter-spacing:0}
+.hero h1 .line{display:block;padding-top:.04em}
+.hero h1 .l2{
+  display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.26em;row-gap:.06em;
+  padding-left:clamp(0px,4.5vw,84px);margin-top:.1em;
+}
+.hero h1 .l2 em{font-style:normal;color:var(--red);-webkit-text-stroke:0}
+html[lang="bn"] .outline{ -webkit-text-stroke:1.1px var(--ink) }
+/* EXPERIMENT 02 — single caret, only on the currently typing part */
+.hero h1 .typed{display:inline-block;position:relative;font-style:normal;min-height:1em}
+.hero h1 .typed.active::after{
+  content:"";position:absolute;top:14%;left:100%;height:.72em;width:.055em;
+  margin-left:.11em;background:var(--red);border-radius:2px;
+  animation:caret .82s step-end infinite;
+}
+@keyframes caret{50%{opacity:0}}
+.hero-sub{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:clamp(24px,4vw,56px);align-items:end;margin-top:34px;border-top:1px solid var(--line);padding-top:20px}
+.hero-sub p{max-width:520px;font-size:15px;line-height:1.75;margin:0;color:var(--muted)}
+.names{display:flex;gap:clamp(20px,3vw,40px);flex-wrap:wrap;justify-content:flex-end}
+.names div{transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.names div:hover{transform:translateY(-3px)}
+.names div b{display:block;font-size:13px;letter-spacing:.03em}
+.names div span{font-size:11px;color:var(--red);letter-spacing:.12em}
+.seal{
+  flex:none;width:clamp(120px,12.5vw,172px);aspect-ratio:1;
+  border:2px solid var(--red);border-radius:50%;display:grid;place-items:center;
+  transform:rotate(-14deg);color:var(--red);font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(14px,1.4vw,19px);text-align:center;line-height:1.2;
+  animation:spin 26s linear infinite;
+}
+@keyframes spin{to{transform:rotate(346deg)}}
+.scrollcue{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;color:var(--muted);animation:bob 2s ease-in-out infinite;white-space:nowrap}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
+
+/* generic section */
+.sec{padding:clamp(60px,6vw,84px) 5vw;border-top:1px solid var(--line);position:relative}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:clamp(28px,3.2vw,42px);flex-wrap:wrap}
+.sec-head h2{font-size:clamp(2.6rem,6.4vw,5.6rem);line-height:1.02;margin:0}
+html[lang="bn"] .sec-head h2{line-height:1.15}
+.count{font-size:12px;letter-spacing:.2em;color:var(--red);font-weight:800;white-space:nowrap;display:inline-block;animation:softGlow 4.2s ease-in-out infinite}
+@keyframes softGlow{0%,100%{opacity:.82}50%{opacity:1;text-shadow:0 0 12px rgba(228,0,56,.35)}}
+.sec-tag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 12px;display:inline-block;margin-top:6px}
+
+/* reveal + subtle text animation */
+.reveal{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .85s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+
+/* subtle ambient text motion */
+.txt-fade{opacity:0;transform:translateY(14px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.txt-fade.in{opacity:1;transform:none}
+.swap-anim{animation:textSwap .42s cubic-bezier(.16,1,.3,1)}
+@keyframes textSwap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+nav a{transition:color .25s ease,transform .25s ease}
+nav a:hover{transform:translateY(-1px)}
+.facts span,.places span{transition:transform .3s cubic-bezier(.16,1,.3,1),background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease;cursor:default}
+.facts span:hover{transform:translateY(-3px);background:rgba(228,0,56,.14);box-shadow:0 8px 20px rgba(228,0,56,.18)}
+.places span:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.row{transition:background-color .3s ease,padding-left .3s cubic-bezier(.16,1,.3,1)}
+.row:hover{background:rgba(228,0,56,.045);padding-left:8px}
+.row .v{transition:color .25s ease}
+.row:hover .v{color:#fff}
+
+/* 01 cards — locked 3-column desktop grid, equal height */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.pcard{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);padding:26px;background:rgba(247,239,230,.045);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;cursor:default}
+.pcard:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.pcard .yr{font-size:12px;color:var(--red);letter-spacing:.14em;font-weight:800}
+.pcard h3{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(1.85rem,3.1vw,2.7rem);text-transform:uppercase;margin:10px 0 12px;line-height:1.08}
+html[lang="bn"] .pcard h3{line-height:1.22}
+.pcard p{font-size:13.5px;line-height:1.75;color:var(--muted);margin:0}
+.ph{border:1px solid var(--red);color:var(--red);border-radius:99px;padding:5px 9px;font-size:9px;letter-spacing:.12em;font-weight:800;display:inline-block;width:max-content;margin-bottom:10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.facts span{border:1px solid var(--red);color:var(--red);border-radius:99px;padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:.05em}
+
+/* 02 biodata */
+.bio{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(30px,4.5vw,56px);align-items:center}
+.crest{aspect-ratio:1;width:100%;max-width:300px;margin:0 auto;border-radius:50%;background:var(--red);display:grid;place-items:center;color:#fff;font-family:"Playfair Display",serif;font-size:clamp(4rem,11vw,9rem);transform:rotate(-6deg);box-shadow:0 25px 60px rgba(228,0,56,.24);overflow:hidden}
+.crest img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}
+.crest.broken img{display:none}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:160px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.row .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800;padding-top:4px}
+.row .v{font-weight:600}
+.row .v em{color:var(--red);font-style:normal}
+
+/* 03 intro — balanced vertical alignment */
+.intro{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,4.5vw,56px);align-items:center}
+.intro h3{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(2.8rem,7vw,6.2rem);line-height:.96;text-transform:uppercase;margin:0 0 10px}
+html[lang="bn"] .intro h3{line-height:1.12}
+.intro .kanji{font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(1.35rem,2.4vw,2rem);color:var(--red)}
+.intro p{font-size:15px;line-height:1.85;margin:18px 0 0;color:var(--muted)}
+.places{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.places span{background:var(--ink);color:var(--cream);padding:8px 13px;font-size:11px;letter-spacing:.08em;font-weight:700}
+.places span:nth-child(3n){background:var(--red)}
+.intro .pcard h3{font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1.08;margin:8px 0 10px}
+
+/* 04 strategy card — crisp proportional desktop pair */
+.strategy{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:clamp(32px,4.5vw,60px);align-items:center}
+.cardwrap{display:grid;place-items:center;perspective:1200px}
+#strategyCard{
+  width:100%;max-width:420px;aspect-ratio:4 / 4.65;border:1px solid var(--ink);position:relative;overflow:hidden;cursor:pointer;
+  background:var(--cream);padding:0;text-align:left;color:inherit;font:inherit;
+  display:flex;flex-direction:column;
+  transition:transform .5s cubic-bezier(.2,1.4,.3,1),box-shadow .5s;
+}
+#strategyCard:hover{transform:scale(1.02) rotate(-1deg);box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#strategyCard:active{transform:scale(.98)}
+#strategyCard .art{flex:1 1 64%;min-height:0;display:grid;place-items:center;background:linear-gradient(135deg,#1d1513,#281419);position:relative;overflow:hidden}
+#strategyCard .meta{padding:20px 22px;border-top:1px solid var(--line);flex:none}
+#strategyCard .meta .n{font-size:11px;letter-spacing:.18em;color:var(--red);font-weight:800}
+#strategyCard .meta h4{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(1.6rem,2.4vw,2rem);text-transform:uppercase;margin:8px 0 8px;line-height:1.1}
+html[lang="bn"] #strategyCard .meta h4{line-height:1.22}
+#strategyCard .meta p{font-size:12.5px;line-height:1.65;color:var(--muted);margin:0}
+#strategyCard .hint{position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.14em;background:var(--ink);color:var(--cream);padding:6px 9px;border-radius:99px;z-index:2;transition:transform .3s ease,background-color .3s ease,color .3s ease}
+#strategyCard:hover .hint{background:var(--red);color:#fff;transform:scale(1.06)}
+/* supplied artwork — 1:1, never stretched; smooth red gleam at the bottom */
+.service-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;transition:opacity .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+#strategyCard .service-img.swapping{opacity:.18;transform:scale(.96)}
+#strategyCard .art::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:38%;z-index:2;
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(228,0,56,.42),rgba(228,0,56,.13) 48%,transparent 100%);
+  animation:gleam 4.5s ease-in-out infinite;
+}
+@keyframes gleam{0%,100%{opacity:.55}50%{opacity:1}}
+.art-block{margin:0;border:1px solid var(--line);background:rgba(247,239,230,.025);padding:14px}
+.art-block img{display:block;width:100%;height:auto;object-fit:contain;max-height:420px;margin:0 auto}
+.art-block figcaption{margin-top:12px;text-align:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pcard-img{display:block;width:100%;aspect-ratio:1/1;max-height:360px;object-fit:contain;background:rgba(247,239,230,.07);margin-bottom:16px}
+.stlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.stlist li{padding:20px 10px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer;transition:color .25s,padding .25s,background-color .25s}
+.stlist li:hover,.stlist li.on{color:var(--red);padding-left:18px;background:rgba(228,0,56,.05)}
+.stlist li span:last-child{font-size:12px;letter-spacing:.12em;color:var(--muted)}
+
+/* 05 interests + workflow — tight 2-col desktop pairing + balanced 3x2 grid */
+.s5-pair{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:clamp(28px,4vw,52px);align-items:center;margin-bottom:36px}
+.s5-info{display:flex;flex-direction:column;gap:20px}
+.s5-info .facts{margin-top:0}
+.s5-info .facts span{font-size:12px;padding:9px 15px}
+.s5-label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--red);font-weight:800}
+.s5-workflow-row{display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:clamp(24px,3.5vw,44px);align-items:stretch}
+.s5-workflow-row .art-block{display:flex;flex-direction:column;justify-content:center}
+.s5-workflow-row .art-block img{max-height:380px}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.tl article{background:var(--cream);padding:22px;min-height:168px;display:flex;flex-direction:column;justify-content:flex-start;transition:background .3s,transform .3s}
+.tl article:hover{background:rgba(247,239,230,.07);transform:translateY(-4px)}
+.tl .y{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:2.3rem;color:var(--red);line-height:1}
+.tl h4{font-size:14.5px;margin:12px 0 6px}
+.tl p{font-size:12.5px;line-height:1.68;color:var(--muted);margin:0}
+
+/* explore + footer — balanced 2-column desktop showcase */
+.explore{padding:clamp(60px,6vw,90px) 5vw clamp(44px,4.5vw,64px);border-top:1px solid var(--line)}
+.explore-grid{display:grid;grid-template-columns:minmax(280px,460px) 1fr;gap:clamp(32px,5vw,64px);align-items:center;text-align:left}
+.explore h2{font-family:Anton,Inter,"Noto Sans Bengali",sans-serif;font-size:clamp(3rem,7.2vw,6.8rem);line-height:.98;text-transform:uppercase;margin:0}
+html[lang="bn"] .explore h2{line-height:1.14}
+.explore h2 span{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+html[lang="bn"] .explore h2 span{-webkit-text-stroke:1.1px var(--ink)}
+.explore a{display:inline-block;margin-top:26px;border:1px solid var(--ink);border-radius:99px;padding:14px 30px;color:var(--ink);text-decoration:none;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;transition:.3s}
+.explore a:hover{background:var(--red);border-color:var(--red);color:#fff}
+.editnote{margin-top:16px;font-size:10px;letter-spacing:.08em;color:var(--red)}
+.contactline{margin-top:20px;font-size:13px;color:var(--muted)}
+.contactline b{color:var(--ink)}
+.contactline a{color:var(--red);text-decoration:none;font-weight:800;border-bottom:1px solid var(--red)}
+.contactline a:hover{color:var(--ink);border-color:var(--ink)}
+footer{padding:24px 5vw;border-top:1px solid var(--line);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.footer-inner{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center;max-width:1320px;margin:0 auto}
+footer a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent}
+footer a:hover{color:var(--red);border-color:var(--red)}
+.fbrand{display:flex;align-items:center;gap:10px}
+.fbrand .logo{width:30px;height:30px;font-size:12px;box-shadow:none}
+footer span:not(.fbrand){color:var(--muted)}
+footer .credit{opacity:.55}
+
+/* =========================================================
+   EXPERIMENT 01 — smooth red gradient bar + soft fog glow
+   that glides up from the bottom on hover, focus, click or touch.
+   ========================================================= */
+.pcard,.tl article,#strategyCard,.art-block,.explore a,.menu-btn{position:relative;overflow:hidden}
+/* layer 1 — crisp glowing core line at the bottom edge */
+.pcard::before,.tl article::before,#strategyCard::before,.art-block::before,.explore a::before,.menu-btn::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,rgba(228,0,56,.85) 18%,#ff6580 50%,rgba(228,0,56,.85) 82%,transparent 100%);
+  box-shadow:0 0 12px rgba(228,0,56,.6);
+  transform:scaleX(.08) translateZ(0);transform-origin:center bottom;opacity:0;
+  will-change:transform,opacity;
+  transition:transform .58s cubic-bezier(.16,1,.3,1),opacity .45s cubic-bezier(.16,1,.3,1);
+}
+/* layer 2 — layered soft red fog that rises smoothly */
+.pcard::after,.tl article::after,#strategyCard::after,.art-block::after,.explore a::after,.menu-btn::after{
+  content:"";position:absolute;left:-14%;right:-14%;bottom:-10px;height:68px;z-index:5;
+  pointer-events:none;filter:blur(13px);
+  background:
+    radial-gradient(58% 100% at 20% 100%,rgba(228,0,56,.58),transparent 72%),
+    radial-gradient(54% 100% at 50% 100%,rgba(255,92,120,.48),transparent 72%),
+    radial-gradient(58% 100% at 80% 100%,rgba(228,0,56,.56),transparent 72%),
+    linear-gradient(to top,rgba(228,0,56,.32),transparent 92%);
+  transform:translate3d(0,28px,0) scaleX(.65);transform-origin:center bottom;
+  opacity:0;
+  will-change:transform,opacity;
+  transition:transform .78s cubic-bezier(.16,1,.3,1),opacity .6s cubic-bezier(.16,1,.3,1);
+}
+/* hover / focus / active touch — smooth entry, gentle delayed float */
+.pcard:hover::before,.pcard:focus-within::before,
+.tl article:hover::before,.tl article:focus-within::before,
+#strategyCard:hover::before,#strategyCard:focus-visible::before,
+.art-block:hover::before,.art-block:focus-within::before,
+.explore a:hover::before,.explore a:focus-visible::before,
+.menu-btn:hover::before,.menu-btn:focus-visible::before,
+.bar-on::before{transform:scaleX(1) translateZ(0);opacity:1}
+
+.pcard:hover::after,.pcard:focus-within::after,
+.tl article:hover::after,.tl article:focus-within::after,
+#strategyCard:hover::after,#strategyCard:focus-visible::after,
+.art-block:hover::after,.art-block:focus-within::after,
+.explore a:hover::after,.explore a:focus-visible::after,
+.menu-btn:hover::after,.menu-btn:focus-visible::after,
+.bar-on::after{
+  transform:translate3d(0,0,0) scaleX(1);
+  opacity:.95;
+  animation:fogFloat 4.6s ease-in-out .75s infinite alternate;
+}
+.pcard.bar-on,.tl article.bar-on,#strategyCard.bar-on,.art-block.bar-on{
+  border-color:rgba(228,0,56,.55);
+  box-shadow:0 16px 36px rgba(228,0,56,.14);
+}
+.pcard,.tl article,#strategyCard,.art-block{
+  transition:transform .42s cubic-bezier(.16,1,.3,1),box-shadow .45s ease,border-color .45s ease,background-color .35s ease;
+}
+@keyframes fogFloat{
+  from{transform:translate3d(0,0,0) scaleX(1);opacity:.82}
+  to{transform:translate3d(0,-5px,0) scaleX(1.06);opacity:1}
+}
+
+@media(max-width:1120px){
+  .s5-workflow-row{grid-template-columns:1fr;gap:24px}
+  .tl{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:899.98px){
+  .grid3{grid-template-columns:1fr}
+  .tl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s5-pair,.explore-grid{grid-template-columns:1fr;gap:26px}
+  .explore-grid{text-align:center}
+  .explore-grid .art-block{max-width:440px;margin:0 auto}
+  .hero-sub{grid-template-columns:1fr;gap:20px}
+  .names{justify-content:flex-start}
+}
+@media(max-width:809.98px){
+  .sec{padding:64px 6vw}
+  .bio,.intro,.strategy{grid-template-columns:1fr;gap:28px}
+  .crest{max-width:220px}
+  #strategyCard{margin:0 auto}
+  .hero{min-height:auto;padding:104px 6vw 72px}
+  .hero-top{align-items:flex-start;gap:14px}
+  .hero h1{font-size:clamp(3rem,13.2vw,5rem)}
+  .hero h1 .l2{padding-left:0;column-gap:.24em}
+  .seal{width:80px;font-size:10px;opacity:.92;margin-top:8px}
+  .scrollcue{display:none}
+  nav{gap:12px}
+  nav a:nth-child(1),nav a:nth-child(2),nav a:nth-child(3){display:none}
+}
+@media(max-width:520px){
+  .tl{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .hero h1{font-size:clamp(2.65rem,12.5vw,4.1rem)}
+  .hero h1 .l2{font-size:.86em}
+  .hero-sub{gap:16px}
+  .names{gap:16px}
+  .sec-head h2{font-size:clamp(2.2rem,10vw,3.4rem)}
+  .seal{width:68px;font-size:9px}
+}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<header>
+  <div class="logo" id="logo"><img src="assets/tamim-avatar.jpg" alt="TAMIM avatar" onerror="this.parentElement.classList.add('broken')"><span style="display:none">T</span></div>
+  <nav>
+    <a href="#s1" data-i18n="navMenu">মেন্যু</a>
+    <a href="#s3" data-i18n="navAbout">পরিচয়</a>
+    <a href="#explore" data-i18n="navStudio">স্টুডিও</a>
+    <div class="lang" id="langNav">
+      <button type="button" data-lang="bn" class="on">বাংলা</button><i>/</i><button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="menu" aria-controls="drawer" aria-expanded="false" data-i18n="menuBtn">মেন্যু ☰</button>
+  </nav>
+</header>
+
+<div id="drawer" aria-label="Menu">
+  <a href="#s1" data-i18n="d1">পরিচয়</a>
+  <a href="#s3" data-i18n="d2">যোগ্যতা</a>
+  <a href="#s4" data-i18n="d3">সেবা</a>
+  <a href="#s2" data-i18n="d4">নির্বাচিত কাজ</a>
+  <a href="#interests" data-i18n="d5">আগ্রহ</a>
+  <a href="#process" data-i18n="d6">প্রক্রিয়া</a>
+  <a href="#explore" data-i18n="d7">যোগাযোগ</a>
+  <div class="lang" id="langDrawer">
+    <button type="button" data-lang="bn" class="on">বাংলা</button><i>/</i><button type="button" data-lang="en">EN</button>
+  </div>
+</div>
+
+<main>
+  <!-- HERO — desktop-optimized balanced layout -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div class="hero-title-col">
+          <div class="badge small"><span data-i18n="badge">ক্রিয়েটিভ পোর্টফোলিও</span> <b>✦</b></div>
+          <h1 class="anton reveal in">
+            <span class="line"><i class="typed" data-i18n="h1">তামিম</i></span>
+            <span class="l2 outline"><i class="typed" data-i18n="h2a">অফ</i><em class="typed" data-i18n="h2b">ডিজাইনার</em></span>
+          </h1>
+        </div>
+        <div class="seal"><span data-i18n="seal1">তামিম</span><br><span data-i18n="seal2">ক্রিয়েটিভ</span><br><span data-i18n="seal3">✦ ২০২৬</span></div>
+      </div>
+      <div class="hero-sub reveal in">
+        <p data-i18n="heroSub"></p>
+        <div class="names anton">
+          <div><b data-i18n="hs1">শর্ট-ফর্ম এডিটিং</b><span data-i18n="hs1y">PRIMARY</span></div>
+          <div><b data-i18n="hs2">AI ডিজাইন</b><span data-i18n="hs2y">CREATIVE</span></div>
+          <div><b data-i18n="hs3">মোশন গ্রাফিক্স</b><span data-i18n="hs3y">EXPLORING</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="scrollcue" data-i18n="cue"></div>
+  </section>
+
+  <!-- 01 — 3-column equal-height selected work -->
+  <section class="sec" id="s1">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="anton" data-i18n-html="s1h"></h2>
+        <div><span class="count">01 / 05</span><br><span class="sec-tag" data-i18n="s1tag"></span></div>
+      </div>
+      <div class="grid3 reveal" id="worksGrid"></div>
+      <div class="facts reveal" id="factsWrap"></div>
+    </div>
+  </section>
+
+  <!-- 02 — biodata → identity + avatar crest -->
+  <section class="sec" id="s2">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="anton" data-i18n-html="s2h"></h2>
+        <div><span class="count">02 / 05</span><br><span class="sec-tag" data-i18n="s2tag"></span></div>
+      </div>
+      <div class="bio">
+        <div class="crest reveal" id="crest" aria-label="TAMIM avatar"><img src="assets/tamim-avatar.jpg" alt="Shohaib Islam Tamim" onerror="this.parentElement.classList.add('broken')"></div>
+        <div class="rows reveal" id="bioRows"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 — introduction → about me + skills chips -->
+  <section class="sec" id="s3">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="anton" data-i18n-html="s3h"></h2>
+        <div><span class="count">03 / 05</span><br><span class="sec-tag" data-i18n="s3tag"></span></div>
+      </div>
+      <div class="intro">
+        <div class="reveal">
+          <h3 data-i18n="h1">তামিম</h3>
+          <div class="kanji" data-i18n="s3k">Shohaib Islam Tamim</div>
+          <p data-i18n="s3p1"></p>
+          <p data-i18n="s3p2"></p>
+          <div class="places" id="skillsWrap"></div>
+        </div>
+        <div class="pcard reveal">
+          <img class="pcard-img" src="assets/about-tamim.webp" alt="" data-i18n-alt="aboutImgAlt" loading="lazy" decoding="async" width="1024" height="1024">
+          <div class="yr" data-i18n="sideY"></div>
+          <h3 data-i18n="sideT"></h3>
+          <p data-i18n="sideD"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 — cycling strategy card → services -->
+  <section class="sec" id="s4">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="anton" data-i18n-html="s4h"></h2>
+        <div><span class="count">04 / 05</span><br><span class="sec-tag" data-i18n="s4tag"></span></div>
+      </div>
+      <div class="strategy">
+        <div class="cardwrap reveal">
+          <button id="strategyCard" aria-label="Change service">
+            <div class="hint">CLICK ↻</div>
+            <div class="art"><img class="service-img" id="serviceImg" src="assets/video-editing.webp" alt="" loading="lazy" decoding="async" width="1024" height="1024"></div>
+            <div class="meta">
+              <div class="n" id="cNum"></div>
+              <h4 id="cTitle"></h4>
+              <p id="cDesc"></p>
+            </div>
+          </button>
+        </div>
+        <ul class="stlist reveal" id="stList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 — interests + workflow paired tightly for desktop -->
+  <section class="sec" id="s5">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="anton" data-i18n-html="s5h"></h2>
+        <div><span class="count">05 / 05</span><br><span class="sec-tag" data-i18n="s5tag"></span></div>
+      </div>
+      <div class="s5-pair" id="interests">
+        <figure class="art-block passion reveal">
+          <img src="assets/my-passion.webp" alt="" data-i18n-alt="passionImgAlt" loading="lazy" decoding="async" width="1024" height="1024">
+          <figcaption data-i18n="passionCap"></figcaption>
+        </figure>
+        <div class="s5-info reveal">
+          <div class="s5-label" data-i18n="d5">আগ্রহ</div>
+          <div class="facts" id="interestsWrap"></div>
+        </div>
+      </div>
+      <div class="s5-workflow-row" id="process">
+        <figure class="art-block workflow reveal">
+          <img src="assets/creative-workflow.webp" alt="" data-i18n-alt="workflowImgAlt" loading="lazy" decoding="async" width="1024" height="1024">
+          <figcaption data-i18n="workflowCap"></figcaption>
+        </figure>
+        <div class="tl reveal" id="stepsWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- explore more → balanced 2-col desktop contact -->
+  <section class="explore" id="explore">
+    <div class="wrap explore-grid">
+      <figure class="art-block contact reveal">
+        <img src="assets/lets-create.webp" alt="" data-i18n-alt="contactImgAlt" loading="lazy" decoding="async" width="1024" height="1024">
+        <figcaption data-i18n="contactImgCap"></figcaption>
+      </figure>
+      <div>
+        <h2 class="anton reveal" data-i18n-html="exh"></h2>
+        <p class="reveal" style="color:var(--muted);margin-top:18px;font-size:16px" data-i18n="exp"></p>
+        <div class="reveal contactline" data-i18n-html="contact"></div>
+        <a class="reveal" href="mailto:boos30419@gmail.com" data-i18n="exbtn"></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="fbrand">
+      <div class="logo"><img src="assets/tamim-avatar.jpg" alt="" onerror="this.parentElement.classList.add('broken')"><span style="display:none">T</span></div>
+      <span data-i18n="ftrBrand"></span>
+    </div>
+    <span>facebook · <a href="https://www.facebook.com/share/1GQoBSDnd9/" target="_blank" rel="noopener noreferrer">T M D Tamim</a> · email · <a href="mailto:boos30419@gmail.com">boos30419@gmail.com</a></span>
+    <span class="credit" data-i18n="ftrCredit"></span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   TAMIM — centralized translation structure (bilingual)
+   Original design/CSS/component structure preserved.
+   ============================================================ */
+const T = {
+  bn:{
+    navMenu:'মেন্যু', navAbout:'পরিচয়', navStudio:'স্টুডিও', menuBtn:'মেন্যু ☰',
+    metaDesc:'TAMIM — ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার। শর্ট-ফর্ম ভিডিও এডিটিং, AI-চালিত ভিজুয়াল, মোশন গ্রাফিক্স ও থাম্বনেইল ডিজাইন।',
+    cardAria:'সেবা বদলাতে ক্লিক করুন',
+    d1:'পরিচয়', d2:'যোগ্যতা', d3:'সেবা', d4:'নির্বাচিত কাজ', d5:'আগ্রহ', d6:'প্রক্রিয়া', d7:'যোগাযোগ',
+    badge:'ক্রিয়েটিভ পোর্টফোলিও', h1:'তামিম', h2a:'অফ', h2b:'ডিজাইনার',
+    aboutImgAlt:'About Tamim — ক্রিয়েটিভ মাইন্ড, অসীম কৌতূহল',
+    passionImgAlt:'আমার passion — সবসময় exploring, সবসময় creating',
+    passionCap:'আমার passion — সবসময় exploring, সবসময় creating',
+    workflowImgAlt:'আমার ক্রিয়েটিভ ওয়ার্কফ্লো — আগে বুঝুন, উদ্দেশ্য নিয়ে তৈরি করুন',
+    workflowCap:'আমার workflow — Understand First. Create With Purpose.',
+    contactImgAlt:'লেটস ক্রিয়েট — একটি আইডিয়া আছে? চলুন বাস্তব করি',
+    contactImgCap:'হ্যাভ অ্যান আইডিয়া? চলুন একসাথে তৈরি করি',
+    heroSub:'ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার। শর্ট-ফর্ম ভিডিও, AI-চালিত ভিজুয়াল ও গল্প বলার প্রতি ভালোবাসা নিয়ে তৈরি ব্যক্তিগত পোর্টফোলিও।',
+    hs1:'শর্ট-ফর্ম এডিটিং', hs1y:'PRIMARY', hs2:'AI ডিজাইন', hs2y:'CREATIVE', hs3:'মোশন গ্রাফিক্স', hs3y:'EXPLORING',
+    seal1:'তামিম', seal2:'ক্রিয়েটিভ', seal3:'✦ ২০২৬', cue:'নিচে স্ক্রল করুন ↓',
+    s1h:'নির্বাচিত<br><span class="outline">কাজ</span>', s1tag:'placeholder — নিজের কাজ দিয়ে বদলান',
+    s2h:'পরিচিতি<br><span class="outline">তথ্য</span>', s2tag:'TAMIM',
+    s3h:'আমার<br><span class="outline">পরিচয়</span>', s3tag:'about me', s3k:'Shohaib Islam Tamim',
+    s3p1:"আমি তামিম, একজন ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার — ভিজুয়াল স্টোরিটেলিং, শর্ট-ফর্ম কনটেন্ট এবং AI-চালিত সৃজনশীলতায় আগ্রহী। প্রযুক্তি ও ক্রিয়েটিভ চিন্তা মিলিয়ে সাধারণ আইডিয়াকে আকর্ষণীয় ভিজুয়াল অভিজ্ঞতায় রূপ দিতে আমি ভালোবাসি।",
+    s3p2:"আমার যাত্রা কৌতূহল, পরীক্ষা-নিরীক্ষা এবং ক্রিয়েটিভ দক্ষতার ওপর ভিত্তি করে। আমি বিশ্বাস করি ভালো ভিজুয়াল কনটেন্ট শুরু হয় গল্প, দর্শক ও প্রতিটি ফ্রেমের উদ্দেশ্য বোঝার মাধ্যমে। আমার পদ্ধতি সোজা: আগে বুঝুন, উদ্দেশ্য নিয়ে তৈরি করুন।",
+    sideY:'FOCUS / দৃষ্টিভঙ্গি', sideT:'Understand First', sideD:'প্রতিটি কাজ শুরু করি গল্প আর দর্শক বোঝার মাধ্যমে — তারপর উদ্দেশ্য নিয়ে ভিজুয়াল তৈরি করি।',
+    s4h:'আমার<br><span class="red">সেবাসমূহ</span>', s4tag:'কার্ডে ক্লিক করুন ↻',
+    s5h:'আগ্রহ ও<br><span class="outline">প্রক্রিয়া</span>', s5tag:'৮ আগ্রহ · ৬ ধাপ',
+    exh:'চলুন <span>তৈরি করি</span>', exp:'“Let’s Create Something Meaningful.”', exbtn:'যোগাযোগ করুন',
+    contact:'facebook · <a href="https://www.facebook.com/share/1GQoBSDnd9/" target="_blank" rel="noopener noreferrer">T M D Tamim</a> · email · <a href="mailto:boos30419@gmail.com">boos30419@gmail.com</a>',
+    ftrBrand:'TAMIM · ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার', ftrCredit:'মূল ডিজাইন: Unifiers of Japan · © ২০২৬',
+    works:[
+      {y:'PLACEHOLDER ০১',t:'শর্ট-ফর্ম এডিট',d:'এখানে আপনার Reels / Shorts প্রকল্প যোগ করুন — ক্লিপ, ক্যাপশন ও গল্পের ধারা দেখিয়ে।'},
+      {y:'PLACEHOLDER ০২',t:'AI ভিজুয়াল',d:'এখানে আপনার AI-জেনারেটেড ইমেজ বা ভিডিও প্রকল্প যোগ করুন।'},
+      {y:'PLACEHOLDER ০৩',t:'থাম্বনেইল / মোশন',d:'এখানে থাম্বনেইল বা মোশন গ্রাফিক্সের কাজ যোগ করুন।'}
+    ],
+    facts:['ক্যাপশন','Reels','Shorts','AI ইমেজ','AI ভিডিও','থাম্বনেইল'],
+    bio:[
+      ['নাম','Shohaib Islam Tamim'],['ব্র্যান্ড','TAMIM'],
+      ['পদবী','ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার'],['প্রধান ফোকাস','শর্ট-ফর্ম ভিডিও এডিটিং'],
+      ['অবস্থান','ঢাকা, বাংলাদেশ'],['দৃষ্টিভঙ্গি','আগে বুঝুন, উদ্দেশ্য নিয়ে তৈরি করুন']
+    ],
+    skills:['Instagram Reels','YouTube Shorts','ক্যাপশন ও টেক্সট','AI ইমেজ জেনারেশন','AI ভিডিও জেনারেশন','Kinetic Typography','থাম্বনেইল ডিজাইন','মোশন গ্রাফিক্স'],
+    services:[
+      {n:'সেবা ০১ / ০৪',t:'শর্ট-ফর্ম এডিটিং',d:'Instagram Reels, YouTube Shorts ও Facebook Reels-এর জন্য দ্রুত গতি, ক্যাপশন ও গল্প-কেন্দ্রিক এডিটিং।',ch:'শ',img:'video-editing.webp',alt:'শর্ট-ফর্ম ভিডিও এডিটিং — আইডিয়াকে ইম্প্যাক্টে রূপ দেওয়া'},
+      {n:'সেবা ০২ / ০৪',t:'AI-চালিত ভিজুয়াল',d:'AI টুল দিয়ে ছবি ও ভিডিও তৈরি, ক্রিয়েটিভ প্রম্পট এবং ভিজুয়াল এক্সপেরিমেন্ট।',ch:'AI',img:'ai-creativity.webp',alt:'AI ক্রিয়েটিভিটি — imagine, generate, create'},
+      {n:'সেবা ০৩ / ০৪',t:'AI-সহায়তায় প্রোডাক্ট অ্যাড',d:'AI-চালিত প্রোডাক্ট অ্যাডের কনসেপ্ট ও ভিজুয়াল ডিজাইন তৈরি।',ch:'অ্যাড',img:'motion-graphics.webp',alt:'মোশন গ্রাফিক্স — আইডিয়াকে জীবন্ত করা'},
+      {n:'সেবা ০৪ / ০৪',t:'মোশন ও থাম্বনেইল',d:'অ্যানিমেটেড টেক্সট, ২ডি মোশন গ্রাফিক্স ও YouTube থাম্বনেইল ডিজাইন।',ch:'মো',img:'thumbnail-design.webp',alt:'থাম্বনেইল ডিজাইন — প্রতিটি ফ্রেম কাউন্ট করা'}
+    ],
+    interests:['সিনেমাটিক স্টোরিটেলিং','ক্রিয়েটিভ ভিডিও প্রোডাকশন','মোশন গ্রাফিক্স ও অ্যানিমেশন','কৃত্রিম বুদ্ধিমত্তা','ভিজুয়াল এক্সপেরিমেন্ট','ক্রিয়েটিভ টেকনোলজি','নতুন টুল শেখা','ভালো ক্রিয়েটিভ ওয়ার্কফ্লো'],
+    steps:[
+      {y:'01',h:'বুঝুন',p:'ক্লায়েন্টের ব্যবসা, দর্শক, লক্ষ্য ও প্রয়োজনীয়তা বোঝা।'},
+      {y:'02',h:'গবেষণা',p:'ক্রিয়েটিভ রেফারেন্স, ভিজুয়াল দিক ও কনটেন্ট আইডিয়া খোঁজা।'},
+      {y:'03',h:'তৈরি করুন',p:'উপযুক্ত এডিটিং ও ক্রিয়েটিভ টুল দিয়ে ভিডিও ও ভিজুয়াল তৈরি।'},
+      {y:'04',h:'উন্নত করুন',p:'গতি, গল্প, কম্পোজিশন ও ভিজুয়াল quality উন্নত করা।'},
+      {y:'05',h:'ডেলিভারি',p:'প্রকল্পের প্রয়োজনীয়তা অনুযায়ী সমাপ্ত কনটেন্ট পৌঁছে দেওয়া।'},
+      {y:'06',h:'যোগাযোগ',p:'আপনার পরবর্তী প্রকল্প নিয়ে কথা বলতে প্রস্তুত — “Let’s create something meaningful.”'}
+    ]
+  },
+  en:{
+    navMenu:'Menu', navAbout:'About', navStudio:'Studio', menuBtn:'Menu ☰',
+    metaDesc:'TAMIM — creative video editor and AI designer. Short-form video editing, AI-powered visuals, motion graphics and thumbnail design.',
+    cardAria:'Click to change service',
+    d1:'About', d2:'Skills', d3:'Services', d4:'Selected Work', d5:'Interests', d6:'Process', d7:'Contact',
+    badge:'CREATIVE PORTFOLIO', h1:'TAMIM', h2a:'OF', h2b:'DESIGNER',
+    aboutImgAlt:'About Tamim — creative mind, endless curiosity',
+    passionImgAlt:'My passion — always exploring, always creating',
+    passionCap:'My passion — always exploring, always creating',
+    workflowImgAlt:'My creative workflow — understand first, create with purpose',
+    workflowCap:'My workflow — Understand First. Create With Purpose.',
+    contactImgAlt:'Let’s Create — have an idea? let’s make it real',
+    contactImgCap:'Have an idea? Let’s make it real together',
+    heroSub:'Creative video editor and AI designer. A personal portfolio built around short-form video, AI-powered visuals, and a love for visual storytelling.',
+    hs1:'Short-Form Editing', hs1y:'PRIMARY', hs2:'AI Design', hs2y:'CREATIVE', hs3:'Motion Graphics', hs3y:'EXPLORING',
+    seal1:'TAMIM', seal2:'CREATIVE', seal3:'✦ 2026', cue:'SCROLL TO EXPLORE ↓',
+    s1h:'selected<br><span class="outline">work</span>', s1tag:'placeholders — replace with your work',
+    s2h:'bio<br><span class="outline">data</span>', s2tag:'TAMIM',
+    s3h:'intro<br><span class="outline">duction</span>', s3tag:'about me', s3k:'Shohaib Islam Tamim',
+    s3p1:"I'm Tamim, a creative video editor and AI designer passionate about visual storytelling, short-form content, and AI-powered creativity. I enjoy exploring how technology and creative thinking can transform ordinary ideas into engaging visual experiences.",
+    s3p2:"My journey is driven by curiosity, experimentation, and a constant desire to improve my creative skills. I believe that great visual content starts with understanding the story, the audience, and the purpose behind every frame. My approach is simple: Understand First. Create With Purpose.",
+    sideY:'FOCUS / APPROACH', sideT:'Understand First', sideD:'Every project begins with understanding the story and the audience — then creating with a clear purpose.',
+    s4h:'my<br><span class="red">services</span>', s4tag:'click the card ↻',
+    s5h:'interests &<br><span class="outline">process</span>', s5tag:'8 interests · 6 steps',
+    exh:'let’s <span>create</span>', exp:'“Let’s Create Something Meaningful.”', exbtn:'get in touch',
+    contact:'facebook · <a href="https://www.facebook.com/share/1GQoBSDnd9/" target="_blank" rel="noopener noreferrer">T M D Tamim</a> · email · <a href="mailto:boos30419@gmail.com">boos30419@gmail.com</a>',
+    ftrBrand:'TAMIM · creative video editor & AI designer', ftrCredit:'Original design: Unifiers of Japan · © 2026',
+    works:[
+      {y:'PLACEHOLDER 01',t:'Short-Form Edit',d:'Add your Reels / Shorts project here — show pacing, captions and storytelling.'},
+      {y:'PLACEHOLDER 02',t:'AI Visuals',d:'Add your AI-generated image or video project here.'},
+      {y:'PLACEHOLDER 03',t:'Thumbnail / Motion',d:'Add a thumbnail design or motion graphics project here.'}
+    ],
+    facts:['Captions','Reels','Shorts','AI Images','AI Video','Thumbnails'],
+    bio:[
+      ['Name','Shohaib Islam Tamim'],['Brand','TAMIM'],
+      ['Title','Creative Video Editor & AI Designer'],['Primary Focus','Short-form video editing'],
+      ['Location','Dhaka, Bangladesh'],['Approach','Understand First. Create With Purpose.']
+    ],
+    skills:['Instagram Reels','YouTube Shorts','Captions & Text','AI Image Generation','AI Video Generation','Kinetic Typography','Thumbnail Design','Motion Graphics'],
+    services:[
+      {n:'SERVICE 01 / 04',t:'Short-Form Editing',d:'Pacing, captions and story-led editing for Instagram Reels, YouTube Shorts and Facebook Reels.',ch:'S',img:'video-editing.webp',alt:'Short-form video editing — turn ideas into impact'},
+      {n:'SERVICE 02 / 04',t:'AI-Powered Visuals',d:'AI-generated images and videos, creative prompts and visual experimentation.',ch:'AI',img:'ai-creativity.webp',alt:'AI creativity — imagine, generate, create'},
+      {n:'SERVICE 03 / 04',t:'AI Product Ads',d:'AI-assisted concepts and visual design for product advertisements.',ch:'AD',img:'motion-graphics.webp',alt:'Motion graphics — bring ideas to life'},
+      {n:'SERVICE 04 / 04',t:'Motion & Thumbnails',d:'Animated text, 2D motion graphics and YouTube thumbnail design.',ch:'M',img:'thumbnail-design.webp',alt:'Thumbnail design — make every frame count'}
+    ],
+    interests:['Cinematic Storytelling','Creative Video Production','Motion Graphics & Animation','Artificial Intelligence','Visual Experimentation','Creative Technology','Learning New Tools','Better Creative Workflows'],
+    steps:[
+      {y:'01',h:'Understand',p:'Understand the client’s business, audience, goals and requirements.'},
+      {y:'02',h:'Research',p:'Explore creative references, visual directions and content ideas.'},
+      {y:'03',h:'Create',p:'Develop the video and visual content using suitable editing and creative tools.'},
+      {y:'04',h:'Refine',p:'Improve pacing, storytelling, composition and visual quality.'},
+      {y:'05',h:'Deliver',p:'Deliver the finished content according to the project’s requirements.'},
+      {y:'06',h:'Contact',p:'Ready to talk about your next project — “Let’s create something meaningful.”'}
+    ]
+  }
+};
+
+let lang = (()=>{ try{ return localStorage.getItem('tamim-lang')==='en'?'en':'bn' }catch(e){ return 'bn' } })();
+let svcIndex = 0;
+let io = null; // shared reveal observer, available to every re-render
+
+// observe any reveal / subtle text element that has not appeared yet
+function observeReveals(){
+  if(!io) return;
+  document.querySelectorAll('.reveal:not(.in),.txt-fade:not(.in)').forEach(el=>io.observe(el));
+}
+// safety net: anything already in view must never stay invisible
+function revealInViewport(){
+  document.querySelectorAll('.reveal:not(.in),.txt-fade:not(.in)').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<innerHeight*1.12 && r.bottom>0) el.classList.add('in');
+  });
+}
+
+const $ = s=>document.querySelector(s);
+
+function splitGraphemes(text){
+  if(typeof Intl!=='undefined' && Intl.Segmenter){
+    return [...new Intl.Segmenter(lang,{granularity:'grapheme'}).segment(text)].map(s=>s.segment);
+  }
+  return Array.from(text);
+}
+
+/* EXPERIMENT 02 — grapheme-safe sequential typing animation for the hero headline */
+let heroRunId = 0;
+function typeInto(el,text,speed,delay,runId){
+  clearTimeout(el._typeT);
+  const chars=splitGraphemes(text);
+  el.textContent='';
+  let i=0;
+  const step=()=>{
+    if(runId!==heroRunId) return;
+    if(i===0){
+      document.querySelectorAll('.hero h1 .typed').forEach(t=>t.classList.remove('active'));
+      el.classList.add('active');
+    }
+    el.textContent+=chars[i++];
+    if(i<chars.length) el._typeT=setTimeout(step,speed);
+  };
+  el._typeT=setTimeout(step,delay);
+}
+function typeHero(d){
+  heroRunId++;
+  const runId=heroRunId;
+  const parts=[
+    [document.querySelector('.hero h1 [data-i18n="h1"]'),d.h1],
+    [document.querySelector('.hero h1 [data-i18n="h2a"]'),d.h2a],
+    [document.querySelector('.hero h1 [data-i18n="h2b"]'),d.h2b]
+  ];
+  parts.forEach(([el])=>{
+    if(!el) return;
+    clearTimeout(el._typeT);
+    el.classList.remove('active');
+  });
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    parts.forEach(([el,txt])=>{ if(el) el.textContent=txt||''; });
+    return;
+  }
+  const speed=lang==='bn'?110:62;
+  let wait=220;
+  parts.forEach(([el,txt])=>{
+    if(!el||!txt) return;
+    const len=splitGraphemes(txt).length;
+    typeInto(el,txt,speed,wait,runId);
+    wait+=len*speed+130;
+  });
+}
+
+function paintStatic(d){
+  Object.keys(d).forEach(k=>{
+    if(typeof d[k]!=='string') return;
+    document.querySelectorAll('[data-i18n="'+k+'"]').forEach(el=>{
+      if(!el.closest('.hero h1')) el.textContent=d[k]; // hero is typed instead
+    });
+    document.querySelectorAll('[data-i18n-html="'+k+'"]').forEach(el=>el.innerHTML=d[k]);
+    document.querySelectorAll('[data-i18n-alt="'+k+'"]').forEach(el=>el.alt=d[k]);
+  });
+  typeHero(d);
+  ['metaDesc','ogDesc','twDesc'].forEach(id=>{const el=document.getElementById(id);if(el) el.content=d.metaDesc});
+  document.documentElement.lang = lang;
+  document.title = lang==='bn' ? 'TAMIM — ক্রিয়েটিভ ভিডিও এডিটর ও AI ডিজাইনার' : 'TAMIM — Creative Video Editor & AI Designer';
+}
+
+function paintDynamic(d, initial){
+  $('#worksGrid').innerHTML = d.works.map(w=>
+    `<article class="pcard reveal"><span class="ph">${w.y}</span><div class="yr">${w.y}</div><h3>${w.t}</h3><p>${w.d}</p></article>`).join('');
+  $('#factsWrap').innerHTML = d.facts.map(f=>`<span>${f}</span>`).join('');
+  $('#bioRows').innerHTML = d.bio.map(([k,v])=>
+    `<div class="row"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('#skillsWrap').innerHTML = d.skills.map(s=>`<span>${s}</span>`).join('');
+  $('#interestsWrap').innerHTML = d.interests.map(s=>`<span>${s}</span>`).join('');
+  $('#stepsWrap').innerHTML = d.steps.map(s=>
+    `<article><div class="y">${s.y}</div><h4>${s.h}</h4><p>${s.p}</p></article>`).join('');
+  $('#stList').innerHTML = d.services.map((s,i)=>
+    `<li class="${i===svcIndex?'on':''}" data-i="${i}"><span>${s.t}</span><span>↻</span></li>`).join('');
+  $('#stList').querySelectorAll('li').forEach(li=>li.addEventListener('click',()=>{
+    svcIndex=+li.dataset.i; renderService(true);
+  }));
+  document.querySelectorAll('#worksGrid .pcard,#factsWrap span,#bioRows .row,#skillsWrap span,#interestsWrap span,#stepsWrap article,#stList li')
+    .forEach((el,i)=>{
+      el.classList.add('reveal');
+      el.style.setProperty('--d',Math.min((i%6)*55,275)+'ms');
+      if(!initial) el.classList.add('in'); // keep content visible after a re-render
+    });
+  // subtle text reveal on headings, paragraphs, captions and meta lines
+  document.querySelectorAll('.sec-head h2,.intro p,.pcard h3,.pcard p,.tl h4,.tl p,.hero-sub p,.names div,figcaption,.explore p,.contactline')
+    .forEach((el,i)=>{
+      el.classList.add('txt-fade');
+      if(!el.style.getPropertyValue('--d')) el.style.setProperty('--d',Math.min((i%5)*45,180)+'ms');
+      if(!initial) el.classList.add('in');
+    });
+  observeReveals(); // re-observe freshly created reveal elements
+}
+
+function pulseSwap(el){
+  if(!el) return;
+  el.classList.remove('swap-anim');
+  void el.offsetWidth;
+  el.classList.add('swap-anim');
+}
+
+function renderService(animate){
+  const list=T[lang].services;
+  if(svcIndex>=list.length) svcIndex=0;
+  const s=list[svcIndex];
+  const img=$('#serviceImg');
+  if(animate && img){
+    img.classList.add('swapping');
+    setTimeout(()=>img.classList.remove('swapping'),180);
+  }
+  $('#cNum').textContent=s.n; $('#cTitle').textContent=s.t;
+  $('#cDesc').textContent=s.d;
+  if(animate){ pulseSwap($('#cNum')); pulseSwap($('#cTitle')); pulseSwap($('#cDesc')); }
+  $('#strategyCard').setAttribute('aria-label',T[lang].cardAria+' — '+s.t);
+  img.src='assets/'+s.img; img.alt=s.alt;
+  $('#stList').querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on',i===svcIndex));
+}
+
+function setLang(next){
+  lang = next==='en'?'en':'bn';
+  try{ localStorage.setItem('tamim-lang',lang) }catch(e){}
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  paintStatic(T[lang]);
+  paintDynamic(T[lang],false);
+  renderService();
+}
+
+function init(){
+  const d=T[lang];
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  paintStatic(d); paintDynamic(d,true); renderService();
+
+  // scroll progress (original)
+  const bar=$('#bar');
+  addEventListener('scroll',()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+  },{passive:true});
+
+  // reveal on scroll (original Framer scroll-section equivalent)
+  io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+  }),{threshold:.12});
+  observeReveals();
+  revealInViewport();
+  // after any click/scroll, make sure nothing in view is left hidden
+  document.addEventListener('click',()=>setTimeout(revealInViewport,260));
+  addEventListener('scroll',()=>revealInViewport(),{passive:true});
+
+  // drawer (original + Escape / outside click)
+  const btn=$('#menuBtn'), drawer=$('#drawer');
+  const closeDrawer=()=>{drawer.classList.remove('open');btn.setAttribute('aria-expanded','false')};
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    drawer.classList.toggle('open');
+    btn.setAttribute('aria-expanded',String(drawer.classList.contains('open')));
+  });
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeDrawer));
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+  document.addEventListener('click',e=>{
+    if(drawer.classList.contains('open') && !drawer.contains(e.target) && e.target!==btn) closeDrawer();
+  });
+
+  // cycling card (original + dynamic length + smooth swap)
+  $('#strategyCard').addEventListener('click',()=>{svcIndex=(svcIndex+1)%T[lang].services.length;renderService(true)});
+
+  // language switcher (desktop + mobile)
+  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+}
+// EXPERIMENT 01 — smooth red glow trigger for pointer / touch / click
+function triggerGlow(box,ms){
+  if(!box) return;
+  box.classList.add('bar-on');
+  clearTimeout(box._barT);
+  box._barT=setTimeout(()=>box.classList.remove('bar-on'),ms||1350);
+}
+document.addEventListener('pointerdown',e=>{
+  const box=e.target.closest('.pcard,.tl article,#strategyCard,.art-block,.explore a,.menu-btn');
+  if(box) triggerGlow(box,1400);
+},{passive:true});
+document.addEventListener('click',e=>{
+  const box=e.target.closest('.pcard,.tl article,#strategyCard,.art-block,.explore a,.menu-btn');
+  if(box) triggerGlow(box,1500);
+});
+
+init();
+</script>
+</body>
+</html>
